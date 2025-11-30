@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОДИНОКИЕ СЕРДЦА НЕКСТА | Daily Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;0,900;1,300&family=Oswald:wght@300;500;700&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --paper: #1e1e1e;
+            --text: #e0e0e0;
+            --accent: #ff3d00; /* Red News */
+            --secondary: #00e5ff; /* Cyan Tech */
+            --border: #333;
+            --folder-bg: #2a2a2a;
+            --oracle-color: #9c27b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: 'Merriweather', serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- AUDIO PLAYER --- */
+        .audio-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .audio-btn {
+            background: var(--text);
+            color: var(--bg-color);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- HEADER --- */
+        header {
+            border-bottom: 4px solid var(--text);
+            padding: 40px 20px 20px;
+            text-align: center;
+            background: var(--bg-color);
+            position: relative;
+        }
+
+        .brand {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 1;
+            color: var(--text);
+            text-shadow: 4px 4px 0px #000;
+        }
+
+        .meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 0;
+            margin-top: 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        /* --- TICKER --- */
+        .ticker-wrap {
+            width: 100%;
+            background-color: var(--accent);
+            color: #fff;
+            overflow: hidden;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            font-family: 'Oswald', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: ticker 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 2rem;
+        }
+
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 40px;
+        }
+
+        /* --- ARTICLES GRID --- */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .hero-article {
+            grid-column: 1 / -1;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .hero-article:hover { opacity: 0.8; }
+
+        .hero-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, #222, #333);
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .tag {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .tag.tech { background: var(--secondary); color: black; }
+        .tag.health { background: #4caf50; }
+        .tag.opinion { background: #9c27b0; }
+
+        h2 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            line-height: 1.1;
+            margin: 10px 0;
+        }
+
+        h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+
+        .excerpt {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        .small-article {
+            border: 1px solid var(--border);
+            background: var(--paper);
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .small-article:hover {
+            transform: translateY(-5px);
+            border-color: var(--text);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .widget {
+            border: 1px solid var(--border);
+            padding: 20px;
+            background: var(--paper);
+        }
+
+        .widget h4 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* --- PSYCHOLOGY SECTION --- */
+        .psych-section-wrapper {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-top: 1px solid #444;
+            padding-top: 40px;
+        }
+
+        .dossier-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .dossier-card {
+            background: var(--folder-bg);
+            border: 1px solid #444;
+            padding: 15px;
+            position: relative;
+            transition: all 0.3s;
+            font-family: 'Courier Prime', monospace;
+            overflow: hidden;
+        }
+
+        .dossier-card:hover {
+            transform: scale(1.02);
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        }
+
+        .dossier-photo {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            filter: grayscale(50%);
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .dossier-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .dossier-type {
+            color: var(--accent);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #666;
+            padding-bottom: 5px;
+        }
+
+        .dossier-text {
+            font-size: 0.85rem;
+            color: #bbb;
+            line-height: 1.4;
+        }
+
+        .stamp {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: rgba(255, 61, 0, 0.3);
+            font-weight: 900;
+            border: 2px solid rgba(255, 61, 0, 0.3);
+            padding: 2px 5px;
+            transform: rotate(-15deg);
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+        }
+
+        /* --- ORACLE SECTION --- */
+        .oracle-wrapper {
+            background: linear-gradient(135deg, #1a0b2e, #000);
+            padding: 60px 20px;
+            text-align: center;
+            margin-top: 60px;
+            border-top: 4px solid var(--oracle-color);
+        }
+
+        .oracle-wrapper h2 {
+            color: var(--oracle-color);
+            font-family: 'Oswald', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .crystal-ball {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1), var(--oracle-color), #000);
+            border-radius: 50%;
+            margin: 30px auto;
+            box-shadow: 0 0 50px rgba(156, 39, 176, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .crystal-ball:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 80px rgba(156, 39, 176, 0.8);
+        }
+
+        .ball-inner {
+            width: 80%;
+            text-align: center;
+            color: #fff;
+            font-family: 'Courier Prime', monospace;
+            font-weight: bold;
+            text-shadow: 0 0 5px #000;
+            padding: 10px;
+        }
+
+        .ball-inner.shake {
+            animation: shakeBall 0.5s infinite;
+        }
+
+        @keyframes shakeBall {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* --- MODAL --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 50px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3rem;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            line-height: 0.5;
+        }
+
+        .article-body {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+
+        .article-body p {
+            margin-bottom: 20px;
+        }
+
+        .article-quote {
+            border-left: 4px solid var(--accent);
+            padding-left: 20px;
+            margin: 30px 0;
+            font-style: italic;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .brand { font-size: 3.5rem; }
+            .ticker-item { font-size: 0.8rem; }
+            .modal-content { padding: 20px; margin: 0; height: 100%; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO -->
+    <div class="audio-player">
+        <button class="audio-btn" id="playBtn">▶</button>
+        <span style="font-family:'Oswald'; font-size: 12px;">LO-FI RADIO</span>
+        <audio id="bgMusic" loop>
+            <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="brand">ОДИНОКИЕ СЕРДЦА НЕКСТА</div>
+        <div class="meta-bar">
+            <span>30 Ноября 2025</span>
+            <span>Воскресенье</span>
+            <span>Спецвыпуск</span>
+            <span>-1°C (По ощущениям ад)</span>
+        </div>
+    </header>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">⚡ СРОЧНО: КТО-ТО СЬЕЛ ВСЕ ИРИСКИ</div>
+            <div class="ticker-item">🔥 ПАБЛО УГРОЖАЕТ ВПН-ОМ</div>
+            <div class="ticker-item">🚑 РИНА СЛОМАЛА НОГУ, НО НЕ ДУХ</div>
+            <div class="ticker-item">📹 24 КАМЕРЫ УСТАНОВЛЕНЫ, НО ПРЕМИИ НЕ БУДЕТ</div>
+            <div class="ticker-item">🔞 ГДЕ НЮДСЫ ЯНА? РАССЛЕДОВАНИЕ ПРОДОЛЖАЕТСЯ</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        
+        <!-- ARTICLES -->
+        <div class="main-column">
+            
+            <!-- HERO -->
+            <div class="hero-article" onclick="openModal('hero')">
+                <span class="tag">ГЛАВНАЯ ТЕМА</span>
+                <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?q=80&w=1000&auto=format&fit=crop" class="hero-image" alt="Work">
+                <h2>Один против Системы: 24 Камеры, Воскресенье и Отсутствие Премии</h2>
+                <p class="excerpt">Эксклюзивная хроника трудового подвига Kdokeje (Forever), который в одиночку бросил вызов дедлайнам и директору.</p>
+            </div>
+
+            <div class="articles-grid">
+                
+                <!-- Article 1 -->
+                <div class="small-article" onclick="openModal('rina')">
+                    <span class="tag health">Здоровье</span>
+                    <h3>Трагедия на Бегу: Хроники Гипса</h3>
+                    <p class="excerpt"><strong>𝓡𝓲𝓷𝓪 (@gent007)</strong> о том, как спорт может стать фатальным, и почему мясо — лучшее лекарство.</p>
+                </div>
+
+                <!-- Article 2 -->
+                <div class="small-article" onclick="openModal('anima')">
+                    <span class="tag tech">Техно</span>
+                    <h3>Индукция и Дедукция: Как не сжечь квартиру</h3>
+                    <p class="excerpt"><strong>Anima_inferni</strong> дает мастер-класс по подключению плиты. Спойлер: понадобились плоскогубцы и советы Ms. Noire.</p>
+                </div>
+
+                <!-- Article 3 -->
+                <div class="small-article" onclick="openModal('psych')">
+                    <span class="tag opinion">Психология</span>
+                    <h3>Мозгоправ или Самоконтроль?</h3>
+                    <p class="excerpt"><strong>Lenochka</strong> ищет помощи, а <strong>Yan</strong> раздает философские советы вместо таблеток. Глубокий анализ ментального здоровья чата.</p>
+                </div>
+
+                <!-- Article 4 -->
+                <div class="small-article" onclick="openModal('nudes')">
+                    <span class="tag gossip">Скандал</span>
+                    <h3>Дело о Пропавших Нюдсах</h3>
+                    <p class="excerpt">Весь чат требует хлеба и зрелищ. Почему <strong>Monarch</strong> негодует, а <strong>Гриша</strong> скидывает пузо?</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            
+            <div class="widget">
+                <h4>📢 ОБЪЯВЛЕНИЕ</h4>
+                <div style="background: #222; padding: 15px; border-left: 3px solid var(--accent);">
+                    <h3 style="color: var(--accent); margin-top:0;">ТАЙНЫЙ САНТА 🎅</h3>
+                    <p style="font-size: 0.9rem;">Внимание, жители Некста! Стартует регистрация на "Тайного Санту".</p>
+                    <p>Хочешь подарок? Пиши срочно:</p>
+                    <a href="#" style="color: #fff; font-weight: bold; text-decoration: none; background: var(--accent); padding: 5px 10px; display: block; text-align: center; margin-top: 10px;">👉 Rina (@gent007)</a>
+                </div>
+            </div>
+
+            <div class="widget">
+                <h4>📈 ИНДЕКС ЧАТА</h4>
+                <div class="stat-row">
+                    <span>Уровень токсичности:</span>
+                    <span style="color: #4caf50;">Низкий (2/10)</span>
+                </div>
+                <div class="stat-row">
+                    <span>Уровень пошлости:</span>
+                    <span style="color: var(--accent);">Критический (9/10)</span>
+                </div>
+                <div class="stat-row">
+                    <span>Сломано ног:</span>
+                    <span>1</span>
+                </div>
+                <div class="stat-row">
+                    <span>Выпито ирисок:</span>
+                    <span>∞</span>
+                </div>
+            </div>
+
+            <div class="widget">
+                <h4>🔮 ГОРОСКОП ДНЯ</h4>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Овны:</strong> Не пытайтесь сегодня пробить стену головой, она бетонная. Лучше съешьте сырник.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Тельцы:</strong> Идеальный день для того, чтобы лежать и ничего не делать. Ваша лень сегодня священна.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Близнецы:</strong> Вас ждет неожиданное сообщение, но это не нюдсы. Смиритесь.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Раки:</strong> Сегодня вас назовут совершенством, но денег не дадут.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Львы:</strong> Ваша корона немного сползла на уши, поправьте и продолжайте сиять.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Девы:</strong> Новый год близко. И хуле? Что нового-то? Расслабьтесь.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Весы:</strong> Сегодня сложно выбрать между сном и едой. Выбирайте еду во сне.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Скорпионы:</strong> Ваш сарказм сегодня особенно ядовит. Продолжайте в том же духе.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Стрельцы:</strong> Хаос в голове — это нормально для воскресенья. Не ищите логику там, где ее нет.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Козероги:</strong> Работа не волк, но вы все равно пойдете в лес ставить камеры.</p>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;"><strong>Водолеи:</strong> Гениальные идеи посетят вас, но вы забудете их записать. Бывает.</p>
+                <p style="font-size: 0.9rem;"><strong>Рыбы:</strong> Плывите по течению, оно принесет вас к холодильнику или к новым драмам.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PSYCH SECTION -->
+    <div class="psych-section-wrapper">
+        <div class="section-title">СЕКРЕТНЫЕ МАТЕРИАЛЫ: ПСИХОАНАЛИЗ</div>
+        <div class="dossier-grid" id="dossierGrid">
+            <!-- Cards injected by JS -->
+        </div>
+    </div>
+
+    <!-- ORACLE SECTION -->
+    <div class="oracle-wrapper">
+        <h2>🔮 ОРАКУЛ НЕКСТА 🔮</h2>
+        <p style="color:#ccc; margin-bottom: 20px;">Коснись шара, чтобы узнать свою судьбу на завтра...</p>
+        <div class="crystal-ball" onclick="getPrediction()">
+            <div class="ball-inner" id="ballContent">
+                <span id="predictionText">НАЖМИ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="text-align:center; padding: 40px; color: #555; font-size: 0.8rem;">
+        &copy; 2025 Одинокие Сердца Некста. Все совпадения с реальностью случайны (но это не точно).
+    </footer>
+
+    <!-- MODALS -->
+    <div id="modalOverlay" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalBody" class="article-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // CONTENT DATA
+        const articles = {
+            'hero': `
+                <h1>Один против Системы: 24 Камеры, Воскресенье и Отсутствие Премии</h1>
+                <p><strong>30 ноября 2025 года войдет в историю как "День Великого Монтажа".</strong> Пока большая часть населения Некста мирно спала или лениво обсуждала завтраки в постель, один человек вел неравный бой с реальностью.</p>
+                <p><strong>Kdokeje (Forever)</strong> оказался заложником обстоятельств. Директор (которого в кулуарах ласково называют "Конченым") вызвал героя на объект в законный выходной. Задача казалась невыполнимой: установить 24 камеры видеонаблюдения в одиночку.</p>
+                <div class="article-quote">«Ебал все в рот. Эту работу в воскресенье и весь этот день. Что я сделал плохого, что меня так вселенная наказывает?» — Kdokeje</div>
+                <p>Драма усиливалась тем, что за этот подвиг не полагалось премии. Единственной мотивацией служили грядущие новогодние праздники и необходимость покупать подарки жене. <em>"Если не выйду — премию не дадут,"</em> — с горечью констатировал Kdokeje.</p>
+                <p>В то время как чат обсуждал эскортниц и ВПН, наш герой сверлил, бурил и прокладывал кабели. К обеду он мечтал лишь о еде и сне, но долг звал. Это история о настоящем мужском характере, стремянке и бесконечном одиночестве монтажника.</p>
+            `,
+            'rina': `
+                <h1>Трагедия на Бегу: Хроники Гипса</h1>
+                <p>Спорт — это жизнь? Не для <strong>𝓡𝓲𝓷𝓪 (@gent007)</strong>. Сегодняшнее утро началось с шокирующей новости: звезда чата сломала ногу.</p>
+                <div class="article-quote">«Бежала, бежала и сломала. Хочется оторвать ногу и выкинуть.»</div>
+                <p>Инцидент произошел внезапно. Теперь Рина прикована к постели, осваивает искусство передвижения на костылях и жалуется на их неудобство. Врачи настроены скептически, но Рина не теряет чувства юмора (и аппетита).</p>
+                <p>Главное требование пострадавшей — мясо. <em>"Я говорю мяса хочу, а не бумаги!"</em> — заявила она, отвергая предложенные сосиски. Чат выразил глубокую озабоченность: <strong>Евгений Александрович</strong> пытался слать смайлики поддержки, но был жестко отвергнут. <em>"Ты мне ещё смайлики с поцелуями пришли, мы же незнакомы!"</em> — парировала Рина, доказывая, что сломанная нога никак не повлияла на остроту языка.</p>
+            `,
+            'anima': `
+                <h1>Индукция и Дедукция: Как не сжечь квартиру</h1>
+                <p><strong>Anima_inferni</strong> сегодня решила доказать, что сильная и независимая женщина может все. Даже подключить индукционную варочную панель.</p>
+                <p>Проблема возникла на этапе проводов. Красный, зеленый, оранжевый... <em>"Сук, а нельзя было сразу соединить?"</em> — вопрошала Анима, глядя в бездну электротехники.</p>
+                <p>На помощь пришли эксперты чата. <strong>Lost</strong> советовал зачистить контакты (хотя они были чистые), а <strong>Ms. Noire</strong> предлагала радикальный метод — плоскогубцы. В какой-то момент напряжение достигло пика, и казалось, что дом вот-вот взлетит на воздух.</p>
+                <p>К счастью, коллективный разум победил. Плита заработала, дом устоял, а Анима получила почетное звание "Электрик года".</p>
+            `,
+            'psych': `
+                <h1>Мозгоправ или Самоконтроль?</h1>
+                <p>Утро началось с экзистенциального кризиса. <strong>Lenochka Катречко</strong> заявила: <em>"Пришла к выводу, что мне нужен психолог"</em>.</p>
+                <p>В ответ на этот крик души <strong>Yan</strong> разразился целой философской тирадой. По его мнению, врачи лишь глушат симптомы, а настоящая сила — внутри.</p>
+                <div class="article-quote">«Врач тебе только облегчит симптомы и сделает разум туманный... Надо брать себя в руки.» — Yan</div>
+                <p>Чат разделился на два лагеря: тех, кто верит в таблетки, и тех, кто верит в силу воли (и немного в алкоголь). Дискуссия быстро перетекла в обсуждение снов, где у <strong>Kathrin</strong> выворачивались пупки, а <strong>Turritopsis dohrnii</strong> думал о вечном.</p>
+            `,
+            'nudes': `
+                <h1>Дело о Пропавших Нюдсах</h1>
+                <p>Вечная тема, которая волнует умы Некста — "Где нюдсы?". Главным инициатором расследования выступил <strong>Monarch</strong>, который прямо с утра потребовал контента.</p>
+                <p><strong>Yan</strong> долго интриговал, обещая "скинуть щас", но в итоге сослался на депрессию, бессонницу и злую судьбу. <em>"Кинула меня... Сказала, щас как заснем..."</em> — оправдывался он.</p>
+                <p>Спасать ситуацию пришлось <strong>Грише Пупкину</strong>, который скинул фото мужского торса (злые языки утверждают, что фото из интернета, но мы верим в Гришу). <strong>ot_besa</strong> предлагал "засосать сосок", а <strong>Оксана</strong> кусала всех подряд.</p>
+                <p>Итог дня: Нюдсов нет, но настроение — игривое.</p>
+            `
+        };
+
+        // USERS DATA
+        const users = [
+            { 
+                name: "Miss♡✿ᴳᴵᴿᴸ🇳🇵", 
+                img: "https://i.imgur.com/S3q4cSn.jpeg",
+                type: "Королева Хаоса",
+                text: "Ищет мужа-социопата с плохим характером. Обожает флуд, создает движение в чате из ничего. Эмоциональна, активна, требует внимания."
+            },
+            { 
+                name: "SvytoyPablo", 
+                img: "https://i.imgur.com/D46IiJq.jpeg",
+                type: "Шериф",
+                text: "Утверждает, что он 'Закон'. Любит провоцировать Сову, шутить про ВПН и играть в 'плохого полицейского'. Под маской цинизма скрывается обычный весельчак."
+            },
+            { 
+                name: "𝓡𝓲𝓷𝓪 (gent007)", 
+                img: "https://i.imgur.com/rYmrlaM.jpeg",
+                type: "Трагический Герой",
+                text: "Сломала ногу, но не дух. Организатор Тайного Санты. Использует гипс как повод для капризов и получения мяса. Остра на язык."
+            },
+            { 
+                name: "𝕄𝕒𝕣𝕘𝕒𝕣𝕚𝕥𝕒", 
+                img: "https://i.imgur.com/oG8TRts.jpeg",
+                type: "Подстрекатель",
+                text: "Верная подруга, которая всегда поддержит любую движуху, будь то обсуждение секса или угрозы арматурой. Прямолинейна."
+            },
+            { 
+                name: "𝓐𝓷𝓲𝓶𝓪", 
+                img: "https://i.imgur.com/IjIAtdQ.jpeg",
+                type: "Мастер на все руки",
+                text: "Самостоятельна до ужаса. Чинит электрику, не боится сирен. Любит эстетику, но живет в суровой реальности."
+            },
+            { 
+                name: "Sova", 
+                img: "https://i.imgur.com/ARMT7D3.jpeg",
+                type: "Доминатрикс",
+                text: "Грозит согнуть арматуру и 'выебать всех'. За агрессией скрывает... еще больше агрессии (шутка). На самом деле, душа компании."
+            },
+            { 
+                name: "𝓕𝓸𝓻𝓮𝓿𝓮𝓻", 
+                img: "https://i.imgur.com/9hW12tZ.jpeg",
+                type: "Мученик Труда",
+                text: "Ставит 24 камеры в выходной ради семьи. Жалуется на жизнь, директора и отсутствие секса по расписанию. Реалист до мозга костей."
+            },
+            { 
+                name: "ot_besa", 
+                img: "https://i.imgur.com/yiEjJQj.jpeg",
+                type: "Примитивный Инстинкт",
+                text: "Весь мир для него делится на то, что можно укусить или засосать. Прост, понятен, безобиден (если не подходить близко)."
+            },
+            { 
+                name: "❦𝔏𝔬𝔰𝔱 ༒︎", 
+                img: "https://i.imgur.com/zH0HQ2G.jpeg",
+                type: "Тень",
+                text: "Появляется редко, говорит мало, но по делу (или нет). Эксперт по техническим вопросам и коротким репликам."
+            },
+            { 
+                name: "𝙼 𝚜 . 𝙽 𝚘 𝚒 𝚛 𝚎", 
+                img: "https://i.imgur.com/k0HIsgE.jpeg",
+                type: "Циник",
+                text: "Болеет, смотрит сериалы и отпускает едкие комментарии. Любит 'Ведьмака' и ненавидит глупость."
+            },
+            { 
+                name: "ʸᵃⁿⁿⁱ", 
+                img: "https://i.imgur.com/eQAdmJk.jpeg",
+                type: "Мамочка",
+                text: "Самая добрая в чате. Всех успокоит, всем пожелает добра. Эмоциональный стабилизатор коллектива."
+            },
+            { 
+                name: "𝥷Дарья🗡️", 
+                img: "https://i.imgur.com/5YHnaVu.jpeg",
+                type: "Бунтарка",
+                text: "Не стесняется в выражениях. Говорит то, что думает. Любит шокировать публику."
+            },
+            { 
+                name: "Dimkagudimka", 
+                img: "https://i.imgur.com/b0XfuSS.jpeg",
+                type: "Меценат",
+                text: "Раздает виртуальную валюту (ириски) и носит костюмы. Вежлив, галантен, но с хитрецой."
+            },
+            { 
+                name: "KatOFFalk", 
+                img: "https://i.imgur.com/fJb5wQs.jpeg",
+                type: "Надзиратель",
+                text: "Следит за порядком, раздает виртуальные подзатыльники. Любит дисциплину и Иви."
+            }
+        ];
+
+        // PREDICTIONS
+        const predictions = [
+            "Завтра тебя ждет удача, если не будешь спорить с Совой.",
+            "Твой ВПН будет летать, но только во сне.",
+            "Остерегайся индукционных плит и оранжевых проводов.",
+            "Кто-то скинет нюдсы, но это будет не тот, кого ты ждешь.",
+            "Тебя ждет 24 камеры и ни одной премии.",
+            "Твой краш ответит смайликом. Возможно, клоуном.",
+            "Завтра идеальный день, чтобы сломать стереотипы (но не ноги).",
+            "Жди подвоха от ирисок. Они могут закончиться.",
+            "Тебя позовут в бар, но ты уснешь по дороге.",
+            "Твой телефон выживет, в отличие от твоих нервов.",
+            "Ты найдешь смысл жизни в пустой кастрюле из-под борща.",
+            "Завтра ты станешь ассасином, но только в своих мечтах."
+        ];
+
+        // GENERATE DOSSIERS
+        const dossierGrid = document.getElementById('dossierGrid');
+        users.forEach(u => {
+            const card = document.createElement('div');
+            card.className = 'dossier-card';
+            card.innerHTML = `
+                <div class="stamp">CONFIDENTIAL</div>
+                <img src="${u.img}" class="dossier-photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/847/847969.png'">
+                <div class="dossier-name">${u.name}</div>
+                <div class="dossier-type">${u.type}</div>
+                <div class="dossier-text">${u.text}</div>
+            `;
+            dossierGrid.appendChild(card);
+        });
+
+        // ORACLE LOGIC
+        function getPrediction() {
+            const ballInner = document.getElementById('ballContent');
+            const text = document.getElementById('predictionText');
+            
+            // Animation
+            ballInner.classList.add('shake');
+            text.innerText = "...";
+            
+            setTimeout(() => {
+                const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+                text.innerText = randomPred;
+                ballInner.classList.remove('shake');
+            }, 1000);
+        }
+
+        // MODAL LOGIC
+        const modal = document.getElementById('modalOverlay');
+        const modalBody = document.getElementById('modalBody');
+
+        function openModal(articleId) {
+            modalBody.innerHTML = articles[articleId];
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // AUDIO LOGIC
+        const audio = document.getElementById('bgMusic');
+        const btn = document.getElementById('playBtn');
+        let isPlaying = false;
+
+        btn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                btn.innerText = "▶";
+            } else {
+                audio.play();
+                btn.innerText = "II";
+            }
+            isPlaying = !isPlaying;
+        });
+    </script>
+
+</body>
+</html>
